@@ -1,0 +1,47 @@
+name: Build Euro Client
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Siapkan proyek (ekstrak project.zip kalau ada)
+        run: |
+          if [ -f project.zip ]; then
+            rm -rf app && mkdir app && unzip -q project.zip -d app
+            echo "PROJECT_DIR=app" >> "$GITHUB_ENV"
+          else
+            echo "PROJECT_DIR=." >> "$GITHUB_ENV"
+          fi
+
+      - name: Cek struktur folder
+        working-directory: ${{ env.PROJECT_DIR }}
+        run: |
+          echo "== file kode yang ditemukan =="
+          find . -path ./.git -prune -o \( -name "*.java" -o -name "fabric.mod.json" \) -print
+          test -f src/main/java/dev/euro/client/EuroClient.java || { echo "::error::EuroClient.java TIDAK ADA di src/main/java/dev/euro/client/ - struktur folder salah"; exit 1; }
+          test -f src/main/resources/fabric.mod.json || { echo "::error::fabric.mod.json TIDAK ADA di src/main/resources/"; exit 1; }
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: current
+
+      - name: Build
+        working-directory: ${{ env.PROJECT_DIR }}
+        run: gradle build --no-daemon --console=plain
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: EuroClient-26.1-jar
+          path: ${{ env.PROJECT_DIR }}/build/libs/*.jar
+          
