@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "euroclient",
+  "version": "${version}",
+  "name": "Euro Client",
+  "description": "Hub client untuk singleplayer / server sendiri: fly, jetpack, ESP, aimlock, freecam, scanner, dll.",
+  "authors": ["Euro"],
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["dev.euro.client.EuroClient"]
+  },
+  "mixins": ["euroclient.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.19.1",
+    "minecraft": "~26.1",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}
